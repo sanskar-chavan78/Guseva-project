@@ -1,7 +1,6 @@
 """
 Gauseva Cattle Disease Screening Inference Service (FastAPI + PyTorch)
-Exposes /health, /model-info, and /predict endpoints compatible with
-server/src/services/aiDiseaseService.js.
+Supports MobileNetV3-Small, MobileNetV3-Large (transfer learning), and legacy CattleDiseaseCNN checkpoints.
 """
 
 import base64
@@ -19,6 +18,7 @@ import torch.nn as nn
 from fastapi import FastAPI, HTTPException
 from PIL import Image
 from pydantic import BaseModel
+from torchvision import models
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT_DIR / "ai_service" / "models" / "cattle_disease_model.pth"
@@ -66,6 +66,19 @@ class CattleDiseaseCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
+def build_mobilenetv3(num_classes: int, arch: str = "mobilenet_v3_small") -> nn.Module:
+    if arch == "mobilenet_v3_large":
+        model = models.mobilenet_v3_large(weights=None)
+    else:
+        model = models.mobilenet_v3_small(weights=None)
+    in_features = model.classifier[3].in_features
+    model.classifier[3] = nn.Sequential(
+        nn.Dropout(0.3),
+        nn.Linear(in_features, num_classes),
+    )
+    return model
+
+
 class PredictRequest(BaseModel):
     imageUrl: str
     animalType: str = "cow"
@@ -92,14 +105,21 @@ class TabularPredictRequest(BaseModel):
     respiratory_distress: Optional[str] = "Unknown"
     abdominal_pain: Optional[str] = "Unknown"
     lethargy_weakness: Optional[str] = "Unknown"
+    jaundice: Optional[str] = "Unknown"
+    dehydration: Optional[str] = "Unknown"
+    ketosis_acetone: Optional[str] = "Unknown"
+    swollen_tongue: Optional[str] = "Unknown"
+    reproductive_issues: Optional[str] = "Unknown"
+    neurological_signs: Optional[str] = "Unknown"
+    eye_lacrimation: Optional[str] = "Unknown"
+    blood_loss_anaemia: Optional[str] = "Unknown"
 
 
-app = FastAPI(title="Gauseva Cattle Disease AI Service", version="1.1.0")
+app = FastAPI(title="Gauseva Cattle Disease AI Service", version="2.0.0")
 
 _model = None
 _classes = []
 _model_version = "untrained"
-
 _tabular_bundle = None
 
 
@@ -110,16 +130,27 @@ def load_model():
             ckpt = torch.load(MODEL_PATH, map_location="cpu", weights_only=True)
             _classes = ckpt["classes"]
             _model_version = ckpt.get("model_version", "gauseva-cattle-v1.0")
-            m = CattleDiseaseCNN(num_classes=len(_classes))
+            arch = ckpt.get("arch", "cnn")
+
+            if arch in {"mobilenet_v3_small", "mobilenet_v3_large"}:
+                m = build_mobilenetv3(num_classes=len(_classes), arch=arch)
+            else:
+                m = CattleDiseaseCNN(num_classes=len(_classes))
+
             m.load_state_dict(ckpt["model_state_dict"])
             m.eval()
             _model = m
-        except Exception:
+            print(f"[AI Service] Loaded image model: {_model_version} (arch={arch}, classes={_classes})")
+        except Exception as exc:
+            print(f"[AI Service] Failed to load image model: {exc}")
             _model = None
+
     if TABULAR_MODEL_PATH.exists():
         try:
             _tabular_bundle = joblib.load(TABULAR_MODEL_PATH)
-        except Exception:
+            print(f"[AI Service] Loaded tabular model: {_tabular_bundle.get('model_version')}")
+        except Exception as exc:
+            print(f"[AI Service] Failed to load tabular model: {exc}")
             _tabular_bundle = None
 
 
@@ -209,136 +240,12 @@ def predict(req: PredictRequest):
         }
 
     return {
-        "condition": meta.get("displayName", top_class),
+        "condition": meta.get("displayName", top_class.replace("_", " ").title()),
         "confidence": round(top_prob * 100),
         "symptoms": meta.get("visualIndicators", req.symptoms),
         "recommendations": meta.get(
             "recommendations",
             "Preliminary screening completed. Please consult a licensed veterinarian for confirmation.",
         ),
-        "veterinarianRecommended": bool(meta.get("veterinarianRecommended", True)),
-        "isInconclusive": False,
-        "modelVersion": _model_version,
-        "datasetVersion": "1.0.0",
-        "inferenceSource": "pytorch_model",
-    }
-
-
-def _format_disease_label(raw_label: str) -> str:
-    return raw_label.replace("_", " ").title()
-
-
-@app.post("/predict-tabular")
-def predict_tabular(req: TabularPredictRequest):
-    if _tabular_bundle is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Tabular model not available or failed to load. Run dataset/scripts/train_tabular_model.py first.",
-        )
-
-    payload = req.model_dump()
-    features = _tabular_bundle["features"]
-    symptom_cols = _tabular_bundle.get("symptom_cols", [k for k in features if k != "cattle_type"])
-    pipeline = _tabular_bundle["pipeline"]
-    threshold = float(_tabular_bundle.get("confidence_threshold", DEFAULT_TABULAR_CONFIDENCE_THRESHOLD))
-    conflict_map = _tabular_bundle.get("conflict_map", {})
-    model_version = _tabular_bundle.get("model_version", "gauseva-tabular-logreg-v2.0")
-    dataset_version = _tabular_bundle.get("dataset_version", "1.0.0")
-
-    # Check if at least one clinical symptom was reported as abnormal/present
-    provided_values = [str(payload.get(k, "Unknown")).strip() for k in symptom_cols]
-    if all(v in {"Unknown", "", "None"} for v in provided_values):
-        return {
-            "condition": "Inconclusive — Veterinary Examination Recommended",
-            "confidence": 0,
-            "symptoms": "No clinical symptoms provided.",
-            "recommendations": "Insufficient symptom observations for automated screening. Please consult a licensed veterinarian.",
-            "veterinarianRecommended": True,
-            "isInconclusive": True,
-            "isAmbiguous": False,
-            "overlappingConditions": [],
-            "calibrationEstablished": False,
-            "modelVersion": model_version,
-            "datasetVersion": dataset_version,
-            "inferenceSource": "tabular_csv_model",
-        }
-
-    row_df = pd.DataFrame([{k: payload.get(k, "Unknown") or "Unknown" for k in features}])
-    probs = pipeline.predict_proba(row_df)[0]
-    classes = list(pipeline.classes_)
-    sorted_indices = np.argsort(probs)[::-1]
-    top_idx = int(sorted_indices[0])
-    second_idx = int(sorted_indices[1]) if len(sorted_indices) > 1 else top_idx
-    top_prob = float(probs[top_idx])
-    second_prob = float(probs[second_idx])
-    top_class = str(classes[top_idx])
-
-    observed_summary = ", ".join(
-        f"{k.replace('_', ' ')}: {payload.get(k)}"
-        for k in symptom_cols
-        if payload.get(k) not in {None, "", "Unknown", "Normal", "Absent"}
-    )
-    if req.body_temperature_c is not None:
-        observed_summary = f"Body temp: {req.body_temperature_c}°C" + (f", {observed_summary}" if observed_summary else "")
-
-    # Check if exact symptom vector matches a known conflicting profile in the CSV
-    sig = "|".join(str(payload.get(k, "Unknown") or "Unknown") for k in symptom_cols)
-    conflict_entry = conflict_map.get(sig)
-    is_close_margin = len(sorted_indices) > 1 and (top_prob - second_prob) < AMBIGUITY_MARGIN
-    is_ambiguous = bool(conflict_entry) or is_close_margin
-
-    overlapping_conditions = []
-    if conflict_entry:
-        overlapping_conditions = [_format_disease_label(k) for k in conflict_entry.keys()]
-    elif is_close_margin:
-        overlapping_conditions = [
-            _format_disease_label(str(classes[int(i)]))
-            for i in sorted_indices[:3]
-            if float(probs[int(i)]) >= max(0.15, top_prob - AMBIGUITY_MARGIN)
-        ]
-
-    if top_prob < threshold or not observed_summary:
-        return {
-            "condition": "Inconclusive — Veterinary Examination Recommended",
-            "confidence": round(top_prob * 100),
-            "symptoms": observed_summary or "Mild or non-specific observations.",
-            "recommendations": (
-                "Symptom pattern is insufficient or overlaps across multiple conditions in the CSV dataset. "
-                "Please consult a licensed veterinarian for clinical examination."
-            ),
-            "veterinarianRecommended": True,
-            "isInconclusive": True,
-            "isAmbiguous": is_ambiguous,
-            "overlappingConditions": overlapping_conditions,
-            "calibrationEstablished": False,
-            "modelVersion": model_version,
-            "datasetVersion": dataset_version,
-            "inferenceSource": "tabular_csv_model",
-        }
-
-    if is_ambiguous and overlapping_conditions:
-        rec_text = (
-            f"Observed symptoms overlap across multiple conditions in the dataset ({', '.join(overlapping_conditions)}). "
-            "This is a preliminary AI screening result, not a veterinary diagnosis. Please consult a licensed veterinarian."
-        )
-    else:
-        rec_text = (
-            "Preliminary symptom-based screening completed using local CSV dataset model. "
-            "This is not a confirmed diagnosis; please consult a licensed veterinarian for physical examination."
-        )
-
-    return {
-        "condition": f"Possible {_format_disease_label(top_class)} (Preliminary Symptom Screening)",
-        "rawLabel": top_class,
-        "confidence": round(top_prob * 100),
-        "symptoms": observed_summary,
-        "recommendations": rec_text,
-        "veterinarianRecommended": True,
-        "isInconclusive": False,
-        "isAmbiguous": is_ambiguous,
-        "overlappingConditions": overlapping_conditions,
-        "calibrationEstablished": False,
-        "modelVersion": model_version,
-        "datasetVersion": dataset_version,
-        "inferenceSource": "tabular_csv_model",
+       "veterinarianRecommended": bool(meta.get("veterinarianRecommended", True)),
     }

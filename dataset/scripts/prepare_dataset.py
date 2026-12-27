@@ -1,6 +1,7 @@
 """
 Gauseva Dataset Preparation & Leakage-Free Split Script
-- Normalizes class folder names using canonical mapping
+- Normalizes class folder names using canonical mapping (including FMD_Cattle)
+- Supports nested subfolders inside class folders
 - Deduplicates images by SHA-256 content hash so identical images never span train/val/test
 - Verifies image integrity using Pillow
 - Performs stratified 70% / 15% / 15% train / validation / test split
@@ -18,7 +19,6 @@ from PIL import Image
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = ROOT_DIR / "dataset"
 RAW_DIR = DATASET_DIR / "raw"
-PROCESSED_DIR = DATASET_DIR / "processed"
 METADATA_DIR = DATASET_DIR / "metadata"
 
 SUPPORTED_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
@@ -33,8 +33,12 @@ CANONICAL_CLASS_MAP = {
     "normal": "normal_skin",
     "healthy": "normal_skin",
     "fmd": "fmd",
+    "fmd_cattle": "fmd",
+    "fmd cattle": "fmd",
     "foot and mouth disease": "fmd",
     "foot_and_mouth": "fmd",
+    "mastitis_clean": "mastitis",
+    "pinkeye": "pinkeye",
 }
 
 
@@ -55,6 +59,25 @@ def is_valid_image(path: Path) -> bool:
         return False
 
 
+def clear_split_dir(split_dir: Path):
+    """Safely clears existing split directory contents to reduce OneDrive lock errors."""
+    if not split_dir.exists():
+        split_dir.mkdir(parents=True, exist_ok=True)
+        return
+    try:
+        shutil.rmtree(split_dir)
+    except PermissionError:
+        for item in sorted(split_dir.rglob("*"), reverse=True):
+            try:
+                if item.is_file():
+                    item.unlink(missing_ok=True)
+                elif item.is_dir():
+                    item.rmdir()
+            except PermissionError:
+                pass
+    split_dir.mkdir(parents=True, exist_ok=True)
+
+
 def main(seed: int = 42):
     random.seed(seed)
     if not RAW_DIR.exists():
@@ -72,7 +95,8 @@ def main(seed: int = 42):
         if not canonical:
             continue
 
-        for file_path in folder.iterdir():
+        # rglob ensures images inside nested subfolders are also picked up
+        for file_path in folder.rglob("*"):
             if not file_path.is_file() or file_path.suffix.lower() not in SUPPORTED_EXTS:
                 continue
             if not is_valid_image(file_path):
@@ -88,14 +112,11 @@ def main(seed: int = 42):
     if not class_files:
         raise RuntimeError(
             f"No valid labeled images found under {RAW_DIR}. "
-            "Expected subfolders such as 'LUMPY SKIN', 'NORMAL SKIN', or 'FMD'."
+            "Expected subfolders such as 'Lumpy Skin', 'Normal Skin', or 'FMD_Cattle'."
         )
 
     for split in ["train", "validation", "test"]:
-        split_dir = DATASET_DIR / split
-        if split_dir.exists():
-            shutil.rmtree(split_dir)
-        split_dir.mkdir(parents=True, exist_ok=True)
+        clear_split_dir(DATASET_DIR / split)
 
     split_counts = {s: {} for s in ["train", "validation", "test"]}
 

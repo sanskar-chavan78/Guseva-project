@@ -36,6 +36,14 @@ REQUIRED_COLUMNS = [
     "respiratory_distress",
     "abdominal_pain",
     "lethargy_weakness",
+    "jaundice",
+    "dehydration",
+    "ketosis_acetone",
+    "swollen_tongue",
+    "reproductive_issues",
+    "neurological_signs",
+    "eye_lacrimation",
+    "blood_loss_anaemia",
     "disease_label",
     "data_source",
     "source_record_id",
@@ -59,6 +67,14 @@ ALLOWED_CATEGORICALS = {
     "respiratory_distress": {"Present", "Absent"},
     "abdominal_pain": {"Present", "Absent"},
     "lethargy_weakness": {"Present", "Absent"},
+    "jaundice": {"Present", "Absent"},
+    "dehydration": {"Present", "Absent"},
+    "ketosis_acetone": {"Present", "Absent"},
+    "swollen_tongue": {"Present", "Absent"},
+    "reproductive_issues": {"Present", "Absent"},
+    "neurological_signs": {"Present", "Absent"},
+    "eye_lacrimation": {"Present", "Absent"},
+    "blood_loss_anaemia": {"Present", "Absent"},
 }
 
 SYMPTOM_COLS = [
@@ -77,6 +93,14 @@ SYMPTOM_COLS = [
     "respiratory_distress",
     "abdominal_pain",
     "lethargy_weakness",
+    "jaundice",
+    "dehydration",
+    "ketosis_acetone",
+    "swollen_tongue",
+    "reproductive_issues",
+    "neurological_signs",
+    "eye_lacrimation",
+    "blood_loss_anaemia",
 ]
 
 

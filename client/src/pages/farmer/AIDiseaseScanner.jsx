@@ -55,7 +55,15 @@ export const AIDiseaseScanner = () => {
     diarrhea: 'Unknown',
     respiratory_distress: 'Unknown',
     abdominal_pain: 'Unknown',
-    lethargy_weakness: 'Unknown'
+    lethargy_weakness: 'Unknown',
+    jaundice: 'Unknown',
+    dehydration: 'Unknown',
+    ketosis_acetone: 'Unknown',
+    swollen_tongue: 'Unknown',
+    reproductive_issues: 'Unknown',
+    neurological_signs: 'Unknown',
+    eye_lacrimation: 'Unknown',
+    blood_loss_anaemia: 'Unknown'
   });
   const [selectedFile, setSelectedFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -517,7 +525,15 @@ export const AIDiseaseScanner = () => {
                   { key: 'diarrhea', label: t('farmer:aiScanner.diarrhea', 'Diarrhea'), opts: ['Unknown', 'Absent', 'Present'] },
                   { key: 'respiratory_distress', label: t('farmer:aiScanner.respiratoryDistress', 'Respiratory Distress'), opts: ['Unknown', 'Absent', 'Present'] },
                   { key: 'abdominal_pain', label: t('farmer:aiScanner.abdominalPain', 'Abdominal Pain / Bloat'), opts: ['Unknown', 'Absent', 'Present'] },
-                  { key: 'lethargy_weakness', label: t('farmer:aiScanner.lethargyWeakness', 'Lethargy / Weakness'), opts: ['Unknown', 'Absent', 'Present'] }
+                  { key: 'lethargy_weakness', label: t('farmer:aiScanner.lethargyWeakness', 'Lethargy / Weakness'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'jaundice', label: t('farmer:aiScanner.jaundice', 'Jaundice (Yellowish Eyes/Gums)'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'dehydration', label: t('farmer:aiScanner.dehydration', 'Dehydration'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'ketosis_acetone', label: t('farmer:aiScanner.ketosisAcetone', 'Ketosis / Sweet Breath'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'swollen_tongue', label: t('farmer:aiScanner.swollenTongue', 'Swollen / Painful Tongue'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'reproductive_issues', label: t('farmer:aiScanner.reproductiveIssues', 'Abortion / Fertility Issues'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'neurological_signs', label: t('farmer:aiScanner.neurologicalSigns', 'Coordination Loss / Neurological Signs'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'eye_lacrimation', label: t('farmer:aiScanner.eyeLacrimation', 'Watery Eyes / Discharge'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'blood_loss_anaemia', label: t('farmer:aiScanner.bloodLossAnaemia', 'Anaemia / Blood Loss'), opts: ['Unknown', 'Absent', 'Present'] }
                 ].map((field) => (
                   <div key={field.key}>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">{field.label}</label>

@@ -40,3 +40,13 @@ ai_service/models/*.pth
 __pycache__/
 *.pyc
 
+node_modules/
+.env
+server/.env
+client/.env
+ai_service/.env
+ai_service/venv/
+ai_service/__pycache__/
+__pycache__/
+*.pyc
+.DS_Store

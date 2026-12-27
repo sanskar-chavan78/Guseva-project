@@ -63,7 +63,7 @@ describe('Cattle Health Dataset & AI Screening Suite', () => {
   it('5. Tabular evaluation report, conflict report, and trained LogisticRegression model exist', async () => {
     const evalRaw = await fs.readFile(path.join(DATASET_DIR, 'metadata/tabular_evaluation_report.json'), 'utf-8');
     const evalReport = JSON.parse(evalRaw);
-    assert.equal(evalReport.modelVersion, 'gauseva-tabular-logreg-v2.0');
+    assert.equal(evalReport.modelVersion, 'gauseva-tabular-logreg-v3.0');
     assert.ok(evalReport.trainValRecordCount > 0 && evalReport.testRecordCount > 0);
     assert.equal(evalReport.calibrationEstablished, false);
     assert.equal(typeof evalReport.accuracy, 'number');
@@ -71,8 +71,8 @@ describe('Cattle Health Dataset & AI Screening Suite', () => {
 
     const conflictsRaw = await fs.readFile(path.join(DATASET_DIR, 'metadata/conflicting_profiles_report.json'), 'utf-8');
     const conflicts = JSON.parse(conflictsRaw);
-    assert.equal(conflicts.totalConflictingProfiles, 25);
-    assert.equal(conflicts.totalRecordsInConflicts, 127);
+    assert.equal(conflicts.totalConflictingProfiles, 9);
+    assert.equal(conflicts.totalRecordsInConflicts, 38);
 
     const modelPath = path.resolve(__dirname, '../../ai_service/models/cattle_health_tabular_model.joblib');
     const stat = await fs.stat(modelPath);

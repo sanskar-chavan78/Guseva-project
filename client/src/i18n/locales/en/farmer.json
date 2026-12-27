@@ -116,7 +116,15 @@
     "overlappingTitle": "Overlapping Symptoms Across Multiple Conditions",
     "overlappingDesc": "In the reference dataset, these symptoms overlap across: {{conditions}}. Veterinary examination is needed to distinguish between them.",
     "preliminaryEngine": "Preliminary Screening",
-    "pytorchModel": "PyTorch Image Model"
+    "pytorchModel": "PyTorch Image Model",
+    "jaundice": "Jaundice (Yellowish Eyes/Gums)",
+    "dehydration": "Dehydration",
+    "ketosisAcetone": "Ketosis / Sweet Breath",
+    "swollenTongue": "Swollen / Painful Tongue",
+    "reproductiveIssues": "Abortion / Fertility Issues",
+    "neurologicalSigns": "Coordination Loss / Neurological Signs",
+    "eyeLacrimation": "Watery Eyes / Discharge",
+    "bloodLossAnaemia": "Anaemia / Blood Loss"
   },
   "scanHistory": {
     "title": "Disease Scan History",

@@ -16,5 +16,17 @@
     "visualIndicators": "No characteristic LSD nodules or vesicular skin lesions detected in uploaded image.",
     "recommendations": "Continue routine herd observation. If animal shows fever, lameness, or udder swelling, consult a veterinarian.",
     "veterinarianRecommended": false
-  }
+  },
+  "mastitis": {
+  "displayName": "Possible Bovine Mastitis Screening Alert",
+  "visualIndicators": "Udder swelling, redness, localized inflammation, or abnormal milk appearance.",
+  "recommendations": "Isolate the cow during milking, keep the udder clean and dry, and contact a licensed veterinarian.",
+  "veterinarianRecommended": true
+},
+"pinkeye": {
+  "displayName": "Possible Bovine Pinkeye (IBK) Screening Alert",
+  "visualIndicators": "Excessive tearing, redness, swelling around the eye, cloudiness, or corneal ulceration.",
+  "recommendations": "Isolate the affected animal, protect the eye from bright sunlight and flies, and consult a licensed veterinarian promptly.",
+  "veterinarianRecommended": true
+}
 }

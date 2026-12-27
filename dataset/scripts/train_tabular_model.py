@@ -52,10 +52,18 @@ SYMPTOM_COLS = [
     "respiratory_distress",
     "abdominal_pain",
     "lethargy_weakness",
+    "jaundice",
+    "dehydration",
+    "ketosis_acetone",
+    "swollen_tongue",
+    "reproductive_issues",
+    "neurological_signs",
+    "eye_lacrimation",
+    "blood_loss_anaemia",
 ]
 CATEGORICAL_FEATURES = ["cattle_type"] + SYMPTOM_COLS
 
-MODEL_VERSION = "gauseva-tabular-logreg-v2.0"
+MODEL_VERSION = "gauseva-tabular-logreg-v3.0"
 DATASET_VERSION = "1.0.0"
 RANDOM_SEED = 2026
 SELECTED_THRESHOLD = 0.30
@@ -136,7 +144,7 @@ def train_and_evaluate():
         "LogisticRegression (balanced)": lambda: Pipeline(
             [
                 ("preprocessor", make_preprocessor()),
-                ("classifier", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=RANDOM_SEED)),
+                ("classifier", LogisticRegression(max_iter=1000, C=2.0, class_weight="balanced", random_state=RANDOM_SEED)),
             ]
         ),
     }

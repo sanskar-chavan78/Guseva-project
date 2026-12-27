@@ -116,7 +116,15 @@
     "overlappingTitle": "अनेक आजारांमध्ये समान लक्षणे",
     "overlappingDesc": "संदर्भ डेटासेटमध्ये ही लक्षणे खालील आजारांमध्ये समान आढळतात: {{conditions}}. अचूक निदानासाठी पशुवैद्यकीय तपासणी आवश्यक आहे.",
     "preliminaryEngine": "प्राथमिक तपासणी",
-    "pytorchModel": "PyTorch फोटो मॉडेल"
+    "pytorchModel": "PyTorch फोटो मॉडेल",
+    "jaundice": "कावीळ (डोळे/हिरड्या पिवळ्या)",
+    "dehydration": "शरीरातील पाण्याची कमतरता",
+    "ketosisAcetone": "किटोसिस / तोंडातून गोड वास",
+    "swollenTongue": "जीभ सुजणे / दुखणे",
+    "reproductiveIssues": "गर्भपात / प्रजनन समस्या",
+    "neurologicalSigns": "तोल जाणे / मज्जासंस्थेची लक्षणे",
+    "eyeLacrimation": "डोळ्यांतून पाणी येणे",
+    "bloodLossAnaemia": "रक्तक्षय / रक्तस्त्राव"
   },
   "scanHistory": {
     "title": "रोग स्कॅन इतिहास",

@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "totalUniqueValidImages": 2264,
+  "duplicatesRemoved": 10,
+  "corruptedRemoved": 0,
+  "classes": {
+    "fmd": 337,
+    "lumpy_skin": 375,
+    "mastitis": 399,
+    "normal_skin": 697,
+    "pinkeye": 456
+  },
+  "splits": {
+    "train": {
+      "fmd": 235,
+      "lumpy_skin": 262,
+      "mastitis": 279,
+      "normal_skin": 487,
+      "pinkeye": 319
+    },
+    "validation": {
+      "fmd": 50,
+      "lumpy_skin": 56,
+      "mastitis": 59,
+      "normal_skin": 104,
+      "pinkeye": 68
+    },
+    "test": {
+      "fmd": 52,
+      "lumpy_skin": 57,
+      "mastitis": 61,
+      "normal_skin": 106,
+      "pinkeye": 69
+    }
+  }
+}
