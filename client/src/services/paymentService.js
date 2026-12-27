@@ -1,5 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api/payments';
-
+const API_BASE_URL = `${import.meta.env.VITE_API_URL || 'https://guseva-project-1.onrender.com'}/api/payments`;
 const getHeaders = (token) => ({
   'Content-Type': 'application/json',
   'Authorization': `Bearer ${token}`

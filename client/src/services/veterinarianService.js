@@ -1,5 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api/veterinarian';
-
+const API_BASE_URL = `${import.meta.env.VITE_API_URL || 'https://guseva-project-1.onrender.com'}/api/veterinarian`;
 export const veterinarianService = {
   async getCases(token, status = 'all') {
     const query = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';

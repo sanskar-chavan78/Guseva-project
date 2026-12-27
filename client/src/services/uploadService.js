@@ -1,7 +1,6 @@
 import axios from 'axios';
 
-const API_ORIGIN = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-export const MAX_IMAGE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+const API_ORIGIN = import.meta.env.VITE_API_URL || 'https://guseva-project-1.onrender.com';export const MAX_IMAGE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
 export const formatFileSize = (bytes) => {

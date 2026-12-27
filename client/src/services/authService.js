@@ -1,5 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api/auth';
-
+const API_BASE_URL = `${import.meta.env.VITE_API_URL || 'https://guseva-project-1.onrender.com'}/api/auth`;
 export const authService = {
   async checkEmail(identity) {
     const response = await fetch(`${API_BASE_URL}/check-email`, {

@@ -1,5 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-
+const API_URL = import.meta.env.VITE_API_URL || 'https://guseva-project-1.onrender.com/api';
 export const fodderListingService = {
   /**
    * Fetch active marketplace listings with optional fodderType and search filters
