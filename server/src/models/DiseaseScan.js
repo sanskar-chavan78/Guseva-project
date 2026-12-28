@@ -88,7 +88,7 @@ const diseaseScanSchema = new mongoose.Schema(
     },
     inferenceSource: {
       type: String,
-      enum: ['pytorch_model', 'tabular_csv_model', 'preliminary_screening_fallback'],
+      enum: ['pytorch_model', 'tabular_csv_model', 'preliminary_screening_fallback', 'service_unavailable'],
       default: 'preliminary_screening_fallback'
     },
     isInconclusive: {
